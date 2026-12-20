@@ -1,0 +1,587 @@
+/* ==========================================================================
+   SHINOBI SAVAŞ MASASI — Collection & 30-Card Deck Builder
+   Aged Cedar · Hammered Brass · Parchment Ledger · Live Chakra Curve
+   ========================================================================== */
+
+.deckbuilder-screen {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px 16px;
+  gap: 12px;
+}
+
+/* Top Bar with Village Selector Tabs */
+.db-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 16px;
+  flex: 0 0 auto;
+}
+
+.db-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.db-topbar__title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.db-topbar__title {
+  font-size: 1.12rem;
+  color: var(--brass-bright);
+  line-height: 1.1;
+}
+
+.db-topbar__subtitle {
+  font-size: 0.84rem;
+  color: var(--ink-warm);
+}
+
+.db-village-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 10, 7, 0.6);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(184, 146, 74, 0.32);
+}
+
+.db-village-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-warm);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.db-village-tab:hover {
+  background: rgba(184, 146, 74, 0.14);
+  color: var(--parchment-light);
+}
+
+.db-village-tab.is-active {
+  background: linear-gradient(180deg, var(--accent) 0%, #1d140f 140%);
+  border-color: var(--brass-light);
+  color: var(--parchment-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.db-village-tab__emblem {
+  font-size: 0.92rem;
+}
+
+.db-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main Split Workspace: Collection Catalog (left) + Deck Ledger Sidebar (right) */
+.db-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 334px;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   LEFT: FILTERS & CARD COLLECTION GRID
+   ========================================================================== */
+.db-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.db-filters {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.db-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.db-seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(16, 11, 7, 0.65);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(184, 146, 74, 0.3);
+}
+
+.db-seg-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-warm);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.db-seg-btn:hover {
+  color: var(--parchment-light);
+}
+
+.db-seg-btn.is-active {
+  background: linear-gradient(180deg, var(--brass) 0%, var(--brass-dark) 100%);
+  color: var(--wood-deep);
+  border-color: var(--brass-bright);
+}
+
+.db-seg-btn[data-filter-source="akatsuki"].is-active {
+  background: linear-gradient(180deg, var(--wax-bright) 0%, var(--wax-dark) 100%);
+  color: var(--parchment-light);
+  border-color: var(--brass-light);
+}
+
+.db-search-wrap {
+  flex: 1 1 210px;
+  max-width: 310px;
+}
+
+.db-search-input {
+  width: 100%;
+  padding: 6px 11px;
+  font-size: 0.9rem;
+}
+
+.db-mini-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brass-light);
+}
+
+.db-mini-filter .select-wood {
+  padding: 4px 8px;
+  font-size: 0.86rem;
+}
+
+.db-cost-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.db-cost-pill {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(184, 146, 74, 0.36);
+  background: rgba(16, 11, 7, 0.65);
+  color: var(--ink-warm);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.db-cost-pill:hover {
+  border-color: var(--brass-light);
+  color: var(--parchment-light);
+}
+
+.db-cost-pill.is-active {
+  background: radial-gradient(circle at 35% 30%, var(--chakra-light) 0%, var(--chakra) 65%, var(--chakra-dark) 100%);
+  border-color: var(--brass-bright);
+  color: #fff;
+}
+
+.db-catalog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 0.86rem;
+  color: var(--ink-warm);
+  flex: 0 0 auto;
+}
+
+.db-catalog-hint {
+  color: var(--brass-light);
+  font-size: 0.84rem;
+}
+
+.db-card-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 18px 14px;
+  padding: 14px 12px 24px;
+  background: rgba(15, 10, 7, 0.45);
+  border: 1px solid rgba(184, 146, 74, 0.25);
+  border-radius: var(--radius-md);
+  align-content: start;
+}
+
+.db-card-grid .shinobi-card {
+  cursor: pointer;
+}
+
+.db-card-grid .shinobi-card:hover {
+  transform: translateY(-5px) scale(1.03);
+  border-color: var(--brass-bright);
+  z-index: 5;
+}
+
+.db-empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 20px;
+  color: var(--ink-warm);
+}
+
+/* ==========================================================================
+   RIGHT: DECK SIDEBAR, PROGRESS, CHAKRA CURVE & CLICKABLE DECK LIST
+   ========================================================================== */
+.db-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 3px solid var(--accent);
+}
+
+.db-sidebar__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.db-saved-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.db-saved-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brass-light);
+  white-space: nowrap;
+}
+
+.db-saved-row .select-wood {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 0.84rem;
+}
+
+.db-deck-name-input {
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.db-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.db-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+
+.db-progress-count strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--brass-bright);
+}
+
+.db-progress-count.is-complete strong {
+  color: #8ee0a3;
+}
+
+.db-progress-count.is-over strong {
+  color: var(--wax-highlight);
+}
+
+.db-legendary-tally {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  color: var(--rarity-legendary);
+}
+
+.db-progress-bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--wood-edge);
+  border: 1px solid rgba(184, 146, 74, 0.35);
+  overflow: hidden;
+}
+
+.db-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass-dark), var(--brass-light));
+  transition: width 180ms ease;
+}
+
+.db-progress-fill.is-complete {
+  background: linear-gradient(90deg, #2e6b40, #5fb878);
+}
+
+/* Live Vertical Chakra Curve Chart */
+.db-curve {
+  padding: 8px 10px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(16, 11, 7, 0.62);
+  border: 1px solid rgba(184, 146, 74, 0.28);
+  flex: 0 0 auto;
+}
+
+.db-curve__title {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brass-light);
+  margin-bottom: 4px;
+}
+
+.db-curve__bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  height: 70px;
+}
+
+.db-curve__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.db-curve__val {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  color: var(--parchment-light);
+  height: 13px;
+  line-height: 13px;
+}
+
+.db-curve__track {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(255, 240, 210, 0.04);
+  border-radius: 3px;
+  overflow: hidden;
+  padding: 0 2px;
+}
+
+.db-curve__bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: rgba(184, 146, 74, 0.22);
+  transition: height 180ms ease;
+}
+
+.db-curve__bar.has-val {
+  background: linear-gradient(180deg, var(--chakra-light) 0%, var(--chakra) 65%, var(--chakra-dark) 100%);
+  border-top: 1px solid var(--brass-light);
+}
+
+.db-curve__label {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+/* Validation Badges */
+.db-validation-box {
+  padding: 6px 9px;
+  border-radius: var(--radius-xs);
+  background: rgba(120, 28, 20, 0.35);
+  border: 1px solid rgba(201, 64, 50, 0.6);
+  font-size: 0.8rem;
+  color: #ffd3cc;
+  flex: 0 0 auto;
+}
+
+.db-validation-ok {
+  padding: 5px 9px;
+  border-radius: var(--radius-xs);
+  background: rgba(42, 92, 58, 0.35);
+  border: 1px solid rgba(110, 169, 129, 0.55);
+  font-size: 0.82rem;
+  color: #c2f0cf;
+  flex: 0 0 auto;
+}
+
+/* Scrollable Clickable Deck List */
+.db-deck-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 3px;
+}
+
+.db-deck-list__empty {
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.db-deck-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 6px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, rgba(28, 20, 15, 0.92) 0%, rgba(44, 32, 23, 0.88) 100%);
+  border: 1px solid rgba(184, 146, 74, 0.32);
+  border-left: 3px solid var(--row-rarity, var(--brass));
+  text-align: left;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.db-deck-row:hover {
+  border-color: var(--wax-highlight);
+  background: linear-gradient(90deg, rgba(72, 24, 18, 0.72) 0%, rgba(44, 32, 23, 0.92) 100%);
+  transform: translateX(-2px);
+}
+
+.db-deck-row__cost {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--chakra-light) 0%, var(--chakra) 65%, var(--chakra-dark) 100%);
+  border: 1px solid var(--brass-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.db-deck-row__name {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--parchment-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.db-deck-row__qty {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--brass-bright);
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(16, 11, 7, 0.72);
+}
+
+.db-deck-row--legendary .db-deck-row__qty {
+  color: var(--rarity-legendary);
+}
+
+/* Action Buttons Footer */
+.db-sidebar__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(184, 146, 74, 0.3);
+  flex: 0 0 auto;
+}
+
+.db-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.db-action-grid .btn {
+  min-width: 0;
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.db-play-btn {
+  width: 100%;
+  padding: 11px 16px;
+}
+
+@media (max-width: 1120px) {
+  .db-workspace {
+    grid-template-columns: minmax(0, 1fr) 296px;
+  }
+  .db-topbar {
+    flex-wrap: wrap;
+  }
+}
