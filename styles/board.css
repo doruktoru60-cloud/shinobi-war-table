@@ -552,7 +552,7 @@ body.is-battle-mode {
 
 .battle-stage {
   display: grid;
-  grid-template-rows: 104px minmax(0, 1fr) 186px;
+  grid-template-rows: 132px minmax(0, 1fr) 194px;
   height: 100vh;
   min-width: 0;
   min-height: 0;
@@ -616,6 +616,19 @@ body.is-battle-mode {
 
 .opp-hand-count {
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(84, 26, 19, 0.94) 0%, rgba(44, 14, 10, 0.97) 100%);
+  border: 1.5px solid var(--brass);
+  box-shadow: 0 2px 6px rgba(6, 3, 1, 0.65);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--parchment-light);
 }
 
 /* Battle Top-Right Toolbar */
@@ -637,11 +650,11 @@ body.is-battle-mode {
 
 .hero-medallion {
   position: relative;
-  width: 90px;
-  height: 92px;
+  width: 118px;
+  height: 120px;
   flex: 0 0 auto;
-  border-radius: 46% 46% 14px 14px / 36% 36% 14px 14px;
-  padding: 4px;
+  border-radius: 46% 46% 16px 16px / 36% 36% 16px 16px;
+  padding: 5px;
   background: linear-gradient(180deg, #523b28 0%, #241912 65%, #170f0a 100%);
   border: 2.5px solid var(--brass);
   box-shadow:
@@ -671,7 +684,7 @@ body.is-battle-mode {
 }
 
 .hero-medallion--hit {
-  animation: hitShake 340ms ease;
+  animation: hitShake calc(340ms * var(--vfx-scale, 2)) ease;
 }
 
 .hero-medallion__portrait-wrap {
@@ -719,28 +732,28 @@ body.is-battle-mode {
 .hero-medallion__name {
   display: block;
   font-family: var(--font-display);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--parchment-light);
 }
 
 .hero-medallion__title {
   display: block;
-  font-size: 0.58rem;
+  font-size: 0.64rem;
   color: var(--brass-light);
 }
 
 .hero-stat {
   position: absolute;
   z-index: 6;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: #fffaf0;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
@@ -759,11 +772,11 @@ body.is-battle-mode {
 }
 
 .hero-stat--armor {
-  bottom: 22px;
-  right: -10px;
-  width: 25px;
-  height: 25px;
-  font-size: 0.76rem;
+  bottom: 27px;
+  right: -11px;
+  width: 28px;
+  height: 28px;
+  font-size: 0.82rem;
   background: radial-gradient(circle at 35% 28%, var(--armor-light) 0%, var(--armor-steel) 58%, var(--armor-dark) 100%);
   border: 2px solid var(--brass-light);
 }
@@ -778,63 +791,91 @@ body.is-battle-mode {
 /* Equipped Weapon Slot */
 .hero-weapon {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
-  background: linear-gradient(180deg, #332c27 0%, #1a1512 100%);
-  border: 2px solid var(--brass-dark);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(180deg, #3c322b 0%, #1a1512 100%);
+  border: 2.5px solid var(--brass);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(236, 213, 162, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
+  cursor: pointer;
 }
 
 .hero-weapon--empty {
   opacity: 0.36;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   color: var(--ink-faint);
+  border-color: var(--brass-dark);
+  cursor: default;
 }
 
 .hero-weapon__img {
-  width: 48px;
-  height: 48px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   object-fit: cover;
+}
+
+.hero-weapon__label {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 96px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #362519 0%, #1c130d 100%);
+  border: 1px solid var(--brass-dark);
+  color: var(--brass-bright);
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
 }
 
 .hero-weapon__atk,
 .hero-weapon__dur {
   position: absolute;
-  bottom: -4px;
-  width: 21px;
-  height: 21px;
+  bottom: -2px;
+  z-index: 5;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   font-weight: 800;
   color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
   border: 1.5px solid var(--brass-light);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
 }
 
 .hero-weapon__atk {
-  left: -4px;
-  background: var(--atk-gold);
+  left: -6px;
+  background: radial-gradient(circle at 35% 30%, var(--atk-light), var(--atk-gold) 65%, var(--atk-dark));
 }
 
 .hero-weapon__dur {
-  right: -4px;
-  background: var(--armor-steel);
+  right: -6px;
+  background: radial-gradient(circle at 35% 30%, var(--armor-light), var(--armor-steel) 65%, var(--armor-dark));
 }
 
 /* Hero Power Seal Button */
 .hero-power-btn {
   position: relative;
-  width: 72px;
-  height: 76px;
+  width: 80px;
+  height: 84px;
   flex: 0 0 auto;
   border-radius: 14px;
   padding: 6px 4px 4px;
@@ -963,16 +1004,41 @@ body.is-battle-mode {
   border-color: rgba(184, 146, 74, 0.5);
 }
 
+.hero-counters-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .deck-counter {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
+  gap: 5px;
+  padding: 3px 7px;
   border-radius: var(--radius-xs);
   background: rgba(15, 10, 7, 0.65);
   border: 1px solid rgba(184, 146, 74, 0.3);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--ink-warm);
+  white-space: nowrap;
+}
+
+.hand-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(24, 16, 11, 0.72);
+  border: 1px solid rgba(184, 146, 74, 0.42);
+  font-size: 0.78rem;
+  color: var(--parchment-light);
+  white-space: nowrap;
+}
+
+.hand-counter__icon {
+  color: var(--brass-bright);
+  font-family: var(--font-display);
 }
 
 .deck-counter__icon {
@@ -1328,7 +1394,7 @@ body.is-battle-mode {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
   border: 1.5px solid var(--brass-light);
-  animation: floatDamage 1050ms ease-out forwards;
+  animation: floatDamage calc(1050ms * var(--vfx-scale, 2)) ease-out forwards;
   white-space: nowrap;
 }
 
@@ -1425,31 +1491,77 @@ body.is-battle-mode {
   }
 
   .battle-stage {
-    grid-template-rows: 94px minmax(0, 1fr) 168px;
+    grid-template-rows: 114px minmax(0, 1fr) 172px;
+  }
+
+  .battle-zone {
+    gap: 10px;
+    padding: 4px 12px;
   }
 
   .battle-zone--bottom {
-    padding: 4px 14px 8px;
+    padding: 4px 12px 8px;
+  }
+
+  .opp-hand-wrap {
+    min-width: 145px;
+    max-width: 245px;
+    gap: 7px;
+  }
+
+  .opp-hand-count {
+    padding: 3px 8px;
+    font-size: 0.66rem;
+  }
+
+  .hero-cluster {
+    gap: 9px;
   }
 
   .hero-medallion {
-    width: 80px;
-    height: 82px;
+    width: 100px;
+    height: 102px;
+  }
+
+  .hero-stat {
+    width: 28px;
+    height: 28px;
+    font-size: 0.84rem;
+  }
+
+  .hero-stat--armor {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+    bottom: 22px;
   }
 
   .hero-power-btn {
-    width: 64px;
-    height: 68px;
+    width: 70px;
+    height: 74px;
   }
 
   .hero-weapon {
-    width: 48px;
-    height: 48px;
+    width: 68px;
+    height: 68px;
   }
 
   .hero-weapon__img {
-    width: 40px;
-    height: 40px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .hero-weapon__atk,
+  .hero-weapon__dur {
+    width: 23px;
+    height: 23px;
+    font-size: 0.74rem;
+  }
+
+  .hero-weapon__label {
+    bottom: -12px;
+    max-width: 78px;
+    font-size: 0.5rem;
   }
 
   .player-hand-fan {

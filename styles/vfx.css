@@ -27,7 +27,7 @@
 .is-lunging {
   position: relative;
   z-index: 45 !important;
-  animation: combatLunge 540ms cubic-bezier(0.22, 0.9, 0.28, 1) forwards !important;
+  animation: combatLunge calc(540ms * var(--vfx-scale, 2)) cubic-bezier(0.22, 0.9, 0.28, 1) forwards !important;
   will-change: transform;
 }
 
@@ -40,11 +40,11 @@
 }
 
 .battle-stage.is-shaking {
-  animation: boardShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: boardShake calc(320ms * var(--vfx-scale, 2)) cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .battle-stage.is-shaking--heavy {
-  animation: boardShakeHeavy 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: boardShakeHeavy calc(460ms * var(--vfx-scale, 2)) cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 @keyframes boardShake {
@@ -65,7 +65,7 @@
 }
 
 .is-summon-slam {
-  animation: summonSlam 420ms cubic-bezier(0.18, 0.9, 0.25, 1.15) both;
+  animation: summonSlam calc(420ms * var(--vfx-scale, 2)) cubic-bezier(0.18, 0.9, 0.25, 1.15) both;
 }
 
 @keyframes summonSlam {
@@ -100,7 +100,7 @@
   width: 140px;
   height: 140px;
   transform: translate(-50%, -50%);
-  animation: vfxSlashAnim 380ms cubic-bezier(0.16, 0.85, 0.3, 1) forwards;
+  animation: vfxSlashAnim calc(380ms * var(--vfx-scale, 2)) cubic-bezier(0.16, 0.85, 0.3, 1) forwards;
 }
 
 @keyframes vfxSlashAnim {
@@ -117,7 +117,7 @@
   transform: translate(-50%, -50%);
   border: 3px solid var(--brass-light);
   background: radial-gradient(circle, rgba(246, 224, 162, 0.65) 0%, rgba(198, 72, 46, 0.42) 48%, transparent 72%);
-  animation: vfxImpactBurst 420ms ease-out forwards;
+  animation: vfxImpactBurst calc(420ms * var(--vfx-scale, 2)) ease-out forwards;
 }
 
 .vfx-impact-burst--heavy {
@@ -138,7 +138,7 @@
   width: 130px;
   height: 130px;
   transform: translate(-50%, -50%);
-  animation: vfxDeathFade 640ms ease-out forwards;
+  animation: vfxDeathFade calc(640ms * var(--vfx-scale, 2)) ease-out forwards;
 }
 
 .vfx-death-shatter__shard {
@@ -150,7 +150,7 @@
   background: linear-gradient(135deg, #4b3828, #1a120c);
   border: 1px solid var(--brass);
   clip-path: polygon(50% 0%, 100% 42%, 72% 100%, 12% 84%, 0% 28%);
-  animation: vfxShardFly 620ms cubic-bezier(0.16, 0.8, 0.3, 1) forwards;
+  animation: vfxShardFly calc(620ms * var(--vfx-scale, 2)) cubic-bezier(0.16, 0.8, 0.3, 1) forwards;
 }
 
 .vfx-death-shatter--akatsuki .vfx-death-shatter__shard {
@@ -192,11 +192,11 @@
     0 16px 40px rgba(6, 3, 2, 0.85),
     0 0 0 1px rgba(169, 50, 38, 0.55),
     inset 0 1px 0 rgba(236, 213, 162, 0.35);
-  animation: spotlightIn 260ms cubic-bezier(0.18, 0.9, 0.28, 1) both;
+  animation: spotlightIn calc(260ms * var(--vfx-scale, 2)) cubic-bezier(0.18, 0.9, 0.28, 1) both;
 }
 
 .ai-reveal-spotlight.is-leaving {
-  animation: spotlightOut 220ms ease-in forwards;
+  animation: spotlightOut calc(220ms * var(--vfx-scale, 2)) ease-in forwards;
 }
 
 @keyframes spotlightIn {
@@ -696,7 +696,7 @@
   border-radius: 50%;
   transform: translate(-50%, -50%);
   background: radial-gradient(circle, rgba(242, 234, 218, 0.92) 0%, rgba(196, 184, 162, 0.62) 52%, transparent 74%);
-  animation: vfxSmokePoof 520ms ease-out forwards;
+  animation: vfxSmokePoof calc(520ms * var(--vfx-scale, 2)) ease-out forwards;
 }
 
 @keyframes vfxSmokePoof {
@@ -740,7 +740,7 @@
 .vfx-sand-coffin {
   border: 3px solid #d6a24c;
   background: radial-gradient(circle, rgba(236, 200, 128, 0.48) 0%, rgba(154, 102, 34, 0.56) 62%, transparent 80%);
-  animation: vfxSandCrush 620ms ease-in-out forwards;
+  animation: vfxSandCrush calc(620ms * var(--vfx-scale, 2)) ease-in-out forwards;
 }
 
 @keyframes vfxSandCrush {
@@ -758,7 +758,7 @@
   background: linear-gradient(180deg, #ecd092 0%, #b57a2e 55%, #5e3810 100%);
   clip-path: polygon(50% 4%, 96% 96%, 4% 96%);
   border-bottom: 4px solid #3a2008;
-  animation: vfxSandPyramid 760ms cubic-bezier(0.24, 0.9, 0.25, 1) forwards;
+  animation: vfxSandPyramid calc(760ms * var(--vfx-scale, 2)) cubic-bezier(0.24, 0.9, 0.25, 1) forwards;
 }
 
 @keyframes vfxSandPyramid {
@@ -780,7 +780,7 @@
   border-radius: 50%;
   border-top: 6px solid #e4f0e6;
   border-left: 3px solid #90b8a2;
-  animation: vfxWindSweep 480ms cubic-bezier(0.18, 0.85, 0.28, 1) forwards;
+  animation: vfxWindSweep calc(480ms * var(--vfx-scale, 2)) cubic-bezier(0.18, 0.85, 0.28, 1) forwards;
 }
 
 @keyframes vfxWindSweep {
@@ -826,7 +826,7 @@
   background: linear-gradient(180deg, #8c4c30 0%, #562818 68%, #2e140c 100%);
   border: 2.5px solid #241008;
   clip-path: polygon(8% 100%, 2% 24%, 28% 4%, 72% 8%, 98% 28%, 92% 100%);
-  animation: vfxEarthRise 560ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  animation: vfxEarthRise calc(560ms * var(--vfx-scale, 2)) cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
 }
 
 @keyframes vfxEarthRise {
@@ -842,7 +842,7 @@
   background: linear-gradient(145deg, #9c5838 0%, #5c2d1a 56%, #2a120a 100%);
   border: 3px solid #22100a;
   clip-path: polygon(22% 6%, 76% 4%, 96% 36%, 84% 86%, 32% 96%, 6% 62%);
-  animation: vfxBoulderDrop 560ms cubic-bezier(0.5, 0.04, 0.9, 0.36) forwards;
+  animation: vfxBoulderDrop calc(560ms * var(--vfx-scale, 2)) cubic-bezier(0.5, 0.04, 0.9, 0.36) forwards;
 }
 
 @keyframes vfxBoulderDrop {
@@ -860,7 +860,7 @@
   background: radial-gradient(circle, rgba(255, 252, 238, 0.92) 0%, rgba(244, 224, 162, 0.45) 48%, rgba(255, 250, 234, 0.22) 100%);
   border: 3px solid #fff8dc;
   box-shadow: 0 0 28px rgba(248, 228, 164, 0.8), inset 0 0 18px rgba(255, 255, 255, 0.72);
-  animation: vfxJintonVaporize 780ms cubic-bezier(0.22, 0.9, 0.28, 1) forwards;
+  animation: vfxJintonVaporize calc(780ms * var(--vfx-scale, 2)) cubic-bezier(0.22, 0.9, 0.28, 1) forwards;
 }
 
 @keyframes vfxJintonVaporize {
@@ -896,7 +896,7 @@
   background: linear-gradient(180deg, #8c5c34 0%, #54341b 60%, #341e0e 100%);
   border: 2.5px solid #221208;
   box-shadow: inset 12px 0 0 #d8ba8c, 0 6px 14px rgba(0, 0, 0, 0.65);
-  animation: vfxLogPop 620ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  animation: vfxLogPop calc(620ms * var(--vfx-scale, 2)) cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
 }
 
 @keyframes vfxLogPop {

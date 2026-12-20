@@ -805,7 +805,7 @@
 }
 
 .board-minion--hit {
-  animation: hitShake 340ms ease;
+  animation: hitShake calc(340ms * var(--vfx-scale, 2)) ease;
 }
 
 /* Minion Inner Elements */

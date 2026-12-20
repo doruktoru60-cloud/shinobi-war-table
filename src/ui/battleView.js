@@ -100,7 +100,17 @@ export function mountBattleView(container, matchConfig, actions) {
   let turnBannerTimer = null;
 
   function speedScale() {
-    return aiSpeed === 2 ? 0.5 : 1;
+    return aiSpeed === 2 ? 1 : 2;
+  }
+
+  function syncVfxScale() {
+    const scaleStr = String(speedScale());
+    container.style.setProperty('--vfx-scale', scaleStr);
+    vfxStage.style.setProperty('--vfx-scale', scaleStr);
+    fxLayer.style.setProperty('--vfx-scale', scaleStr);
+    spotlightHost.style.setProperty('--vfx-scale', scaleStr);
+    const stageEl = arenaHost.querySelector('.battle-stage');
+    if (stageEl) stageEl.style.setProperty('--vfx-scale', scaleStr);
   }
 
   // =========================================================================
@@ -150,6 +160,7 @@ export function mountBattleView(container, matchConfig, actions) {
     if (targeting) {
       updateTargetingArrow();
     }
+    syncVfxScale();
   }
 
   function onKeyDown(e) {
@@ -265,13 +276,14 @@ export function mountBattleView(container, matchConfig, actions) {
   }
 
   function triggerPostMutationBoardVfx(snap, eventsSnapshot) {
+    const spd = speedScale();
     // 1. Summon slam on any newly created board minions
     ['player', 'ai'].forEach((side) => {
       for (const m of state.players[side].board) {
         if (!snap.existingIds.has(m.instanceId)) {
           const el = findEntityEl(side, 'minion', m.instanceId);
           if (el) {
-            playSummonSlamVfx(vfxStage, el, m.subFaction === 'akatsuki' ? 'akatsuki' : m.village);
+            playSummonSlamVfx(vfxStage, el, m.subFaction === 'akatsuki' ? 'akatsuki' : m.village, spd);
           }
         }
       }
@@ -285,7 +297,7 @@ export function mountBattleView(container, matchConfig, actions) {
         const meta = snap.minionMeta.get(ev.targetId);
         if (rect && !shatteredIds.has(ev.targetId)) {
           shatteredIds.add(ev.targetId);
-          playDeathShatterVfx(vfxStage, rect, Boolean(meta?.isAkatsuki));
+          playDeathShatterVfx(vfxStage, rect, Boolean(meta?.isAkatsuki), spd);
         }
       }
     }
@@ -299,7 +311,7 @@ export function mountBattleView(container, matchConfig, actions) {
       const wasBounced = (eventsSnapshot || []).some((e) => e.type === 'bounce' && e.targetId === id);
       if (!stillAlive && !wasBounced) {
         const meta = snap.minionMeta.get(id);
-        playDeathShatterVfx(vfxStage, rect, Boolean(meta?.isAkatsuki));
+        playDeathShatterVfx(vfxStage, rect, Boolean(meta?.isAkatsuki), spd);
       }
     }
   }
@@ -397,7 +409,7 @@ export function mountBattleView(container, matchConfig, actions) {
     host.classList.add('is-visible');
     turnBannerTimer = setTimeout(() => {
       host.classList.remove('is-visible');
-    }, 1200);
+    }, Math.round(900 * speedScale()));
   }
 
   function processEventsAndFeedback(prevEvents, snap = null) {
@@ -512,6 +524,7 @@ export function mountBattleView(container, matchConfig, actions) {
     if (!rect) return;
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height * 0.35;
+    const lifetime = Math.round(1120 * speedScale());
 
     setTimeout(() => {
       if (destroyed || !document.body.contains(fxLayer)) return;
@@ -521,7 +534,7 @@ export function mountBattleView(container, matchConfig, actions) {
       pop.style.left = `${Math.round(x)}px`;
       pop.style.top = `${Math.round(y)}px`;
       fxLayer.appendChild(pop);
-      setTimeout(() => pop.remove(), 1100);
+      setTimeout(() => pop.remove(), lifetime);
     }, delayMs);
   }
 
@@ -552,7 +565,7 @@ export function mountBattleView(container, matchConfig, actions) {
     await sleep(holdMs);
     if (destroyed) return;
     box.classList.add('is-leaving');
-    await sleep(200);
+    await sleep(Math.round(220 * speedScale()));
     if (!destroyed) clearSpotlight();
   }
 
@@ -578,7 +591,7 @@ export function mountBattleView(container, matchConfig, actions) {
     await sleep(holdMs);
     if (destroyed) return;
     box.classList.add('is-leaving');
-    await sleep(180);
+    await sleep(Math.round(220 * speedScale()));
     if (!destroyed) clearSpotlight();
   }
 
@@ -1368,6 +1381,7 @@ export function mountBattleView(container, matchConfig, actions) {
       ? `
         <div class="hero-weapon" title="${escapeHtml(p.weapon.name)}: ${p.weapon.attack} Saldırı / ${p.weapon.durability} Dayanıklılık">
           <img src="${escapeHtml(p.weapon.art)}" alt="${escapeHtml(p.weapon.name)}" class="hero-weapon__img" draggable="false" />
+          <span class="hero-weapon__label">${escapeHtml(p.weapon.name)}</span>
           <span class="hero-weapon__atk">${p.weapon.attack}</span>
           <span class="hero-weapon__dur">${p.weapon.durability}</span>
         </div>
@@ -1415,10 +1429,16 @@ export function mountBattleView(container, matchConfig, actions) {
             <div class="chakra-bar__text"><strong>${p.chakra}</strong><span>/${p.maxChakra}</span></div>
             <div class="chakra-bar__orbs">${chakraSealsHtml}</div>
           </div>
-          <div class="deck-counter" title="Destede kalan kart: ${p.deck.length}">
-            <span class="deck-counter__icon">巻</span>
-            <span>Deste: <strong>${p.deck.length}</strong></span>
-            ${p.fatigue > 0 ? `<span class="deck-counter__fatigue" title="Yorgunluk Hasarı">!${p.fatigue}</span>` : ''}
+          <div class="hero-counters-row">
+            <div class="deck-counter" title="Destede kalan kart: ${p.deck.length}">
+              <span class="deck-counter__icon">巻</span>
+              <span>Deste: <strong>${p.deck.length}</strong></span>
+              ${p.fatigue > 0 ? `<span class="deck-counter__fatigue" title="Yorgunluk Hasarı">!${p.fatigue}</span>` : ''}
+            </div>
+            <div class="hand-counter" title="Elindeki Kart Sayısı: ${p.hand.length} / 10">
+              <span class="hand-counter__icon">札</span>
+              <span>El: <strong>${p.hand.length}</strong>/10</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1479,7 +1499,7 @@ export function mountBattleView(container, matchConfig, actions) {
           <header class="battle-zone battle-zone--top">
             <div class="opp-hand-wrap" aria-label="Rakip eli (${pAi.hand.length} kart)">
               <div class="opp-hand-fan">${aiHandBacksHtml}</div>
-              <span class="opp-hand-count badge">El: ${pAi.hand.length}</span>
+              <span class="opp-hand-count" title="Rakibin Elindeki Kart Sayısı: ${pAi.hand.length} / 10">Rakip Eli: ${pAi.hand.length} / 10</span>
             </div>
 
             ${renderHeroSection('ai')}
@@ -1687,9 +1707,10 @@ export function mountBattleView(container, matchConfig, actions) {
       sound.playClick();
       aiSpeed = aiSpeed === 1 ? 2 : 1;
       writeSpeedSetting(aiSpeed);
+      syncVfxScale();
       speedBtn.textContent = `Hız: ${aiSpeed}x`;
       speedBtn.classList.toggle('is-fast', aiSpeed === 2);
-      showToast(aiSpeed === 2 ? 'Savaş hızı: 2x (Hızlı)' : 'Savaş hızı: 1x (Okunabilir)', 'info', 1600);
+      showToast(aiSpeed === 2 ? 'Savaş hızı: 2x (Hızlı)' : 'Savaş hızı: 1x (Yavaş & Okunabilir)', 'info', 1600);
     });
 
     // Toolbar buttons
@@ -1720,6 +1741,7 @@ export function mountBattleView(container, matchConfig, actions) {
     if (targeting) {
       updateTargetingArrow();
     }
+    syncVfxScale();
   }
 
   function openSurrenderMenu() {
@@ -1764,6 +1786,7 @@ export function mountBattleView(container, matchConfig, actions) {
   }
 
   // Initial mount
+  syncVfxScale();
   renderBoard();
   setTimeout(() => {
     if (!destroyed) {

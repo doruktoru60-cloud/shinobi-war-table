@@ -50,7 +50,7 @@ function runAnim(el, keyframes, options) {
   return anim.finished.catch(() => {});
 }
 
-function triggerBoardShake(heavy = false) {
+function triggerBoardShake(heavy = false, speed = 2) {
   const stage = document.querySelector('.battle-stage');
   if (!stage) return;
   stage.classList.remove('is-shaking', 'is-shaking--heavy');
@@ -58,7 +58,7 @@ function triggerBoardShake(heavy = false) {
   stage.classList.add(heavy ? 'is-shaking--heavy' : 'is-shaking');
   setTimeout(() => {
     stage.classList.remove('is-shaking', 'is-shaking--heavy');
-  }, heavy ? 480 : 340);
+  }, Math.round((heavy ? 480 : 340) * speed));
 }
 
 function spawnParticles(stageEl, x, y, count, opts = {}) {
@@ -193,7 +193,7 @@ function getTargetsOrFallback(targetRects, casterSide, defaultEnemy = true) {
 
 export const SPELL_VFX_HANDLERS = {
   // 1. Çakra Parşömeni (0-cost Coin)
-  async token_coin(stageEl, casterSide, sourceRect, _targetRects, speed = 1) {
+  async token_coin(stageEl, casterSide, sourceRect, _targetRects, speed = 2) {
     sound.seal();
     const pos = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const w = 140;
@@ -230,7 +230,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 2. Gölge Klonu Jutsusu (Summon 3 Shadow Clones)
-  async konoha_kage_bunshin(stageEl, casterSide, _sourceRect, _targetRects, speed = 1) {
+  async konoha_kage_bunshin(stageEl, casterSide, _sourceRect, _targetRects, speed = 2) {
     sound.wind();
     const lane = getLaneCenter(casterSide, false);
     const seal = makeSvg(
@@ -267,7 +267,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 3. Rasengan (Spiraling Azure Wind Sphere Launch + Impact Burst)
-  async konoha_rasengan(stageEl, casterSide, sourceRect, targetRects, speed = 1) {
+  async konoha_rasengan(stageEl, casterSide, sourceRect, targetRects, speed = 2) {
     sound.wind();
     const start = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const end = getTargetsOrFallback(targetRects, casterSide, true)[0];
@@ -305,7 +305,7 @@ export const SPELL_VFX_HANDLERS = {
     );
     orb.remove();
     sound.playBladeClash();
-    triggerBoardShake(false);
+    triggerBoardShake(false, speed);
     spawnRing(stageEl, end.x, end.y, '#6db2df', 2.8, 420 * speed, 4);
     spawnRing(stageEl, end.x, end.y, '#f2e8d4', 2.0, 320 * speed, 2);
     spawnParticles(stageEl, end.x, end.y, 16, {
@@ -316,7 +316,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 4. Katon: Ateş Topu Jutsusu (Sweeping Vermilion Fireball AoE + Embers)
-  async konoha_fireball(stageEl, casterSide, sourceRect, targetRects, speed = 1) {
+  async konoha_fireball(stageEl, casterSide, sourceRect, targetRects, speed = 2) {
     sound.fire();
     const start = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const lane = getLaneCenter(casterSide, true);
@@ -354,7 +354,7 @@ export const SPELL_VFX_HANDLERS = {
       { duration: 560 * speed, easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)' }
     );
     fireball.remove();
-    triggerBoardShake(true);
+    triggerBoardShake(true, speed);
 
     // Flame wash across every hit enemy target
     targets.forEach((pt) => {
@@ -370,7 +370,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 5. Kum Tabutu (Sand Coffin — Coiling Golden Sand Tendrils)
-  async suna_sand_coffin(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async suna_sand_coffin(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.sand();
     const target = getTargetsOrFallback(targetRects, casterSide, true)[0];
     const size = 148;
@@ -398,7 +398,7 @@ export const SPELL_VFX_HANDLERS = {
       { duration: 600 * speed, easing: 'cubic-bezier(0.3, 0.1, 0.25, 1)' }
     );
     coffin.remove();
-    triggerBoardShake(false);
+    triggerBoardShake(false, speed);
     spawnRing(stageEl, target.x, target.y, '#c89038', 2.2, 380 * speed, 4);
     spawnParticles(stageEl, target.x, target.y, 16, {
       colors: ['#e5c176', '#b57a2e', '#7a4c16'],
@@ -407,7 +407,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 6. Kukla İpleri (Puppet Threads — Descending Chakra Strings + Brass Crest)
-  async suna_puppet_threads(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async suna_puppet_threads(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.seal();
     const target = getTargetsOrFallback(targetRects, casterSide, false)[0];
     const w = 130;
@@ -442,7 +442,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 7. Rüzgâr Tırpanı (Wind Scythe — 3 Sweeping Crescent Blades across Enemy Lane)
-  async suna_wind_scythe(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async suna_wind_scythe(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.wind();
     const lane = getLaneCenter(casterSide, true);
     const targets = getTargetsOrFallback(targetRects, casterSide, true);
@@ -479,7 +479,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 8. Kum Mezar (Sand Burial — DESTRUCTIVE! Vortex -> Pyramid Implosion -> Golden Armor Streams)
-  async suna_sand_burial(stageEl, casterSide, sourceRect, targetRects, speed = 1) {
+  async suna_sand_burial(stageEl, casterSide, sourceRect, targetRects, speed = 2) {
     sound.sand();
     const target = getTargetsOrFallback(targetRects, casterSide, true)[0];
     const caster = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
@@ -508,7 +508,7 @@ export const SPELL_VFX_HANDLERS = {
 
     // Phase 2: Crushing pyramidal sand tomb implosion
     sound.earth();
-    triggerBoardShake(true);
+    triggerBoardShake(true, speed);
     const pyramid = makeSvg(
       166,
       166,
@@ -572,7 +572,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 9. Gizli Sis (Hidden Mist — Rolling Silver-Indigo Sumi-e Fog Bank)
-  async kiri_hidden_mist(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async kiri_hidden_mist(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.water();
     const target = getTargetsOrFallback(targetRects, casterSide, false)[0];
     const w = 190;
@@ -604,7 +604,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 10. Su Ejderhası (Water Dragon — Serpentine Hokusai Wave Dragon + Frost Seal)
-  async kiri_water_dragon(stageEl, casterSide, sourceRect, targetRects, speed = 1) {
+  async kiri_water_dragon(stageEl, casterSide, sourceRect, targetRects, speed = 2) {
     sound.water();
     const start = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const end = getTargetsOrFallback(targetRects, casterSide, true)[0];
@@ -635,7 +635,7 @@ export const SPELL_VFX_HANDLERS = {
       { duration: 560 * speed, easing: 'cubic-bezier(0.22, 0.78, 0.3, 1)' }
     );
     dragon.remove();
-    triggerBoardShake(false);
+    triggerBoardShake(false, speed);
 
     // Frost Genjutsu crystal burst at impact
     const frost = makeSvg(
@@ -664,7 +664,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 11. Asit Sisi (Acid Mist — Corrosive Jade-Copper Vapor Blanket across Enemy Lane)
-  async kiri_acid_mist(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async kiri_acid_mist(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.water();
     const lane = getLaneCenter(casterSide, true);
     const targets = getTargetsOrFallback(targetRects, casterSide, true);
@@ -709,7 +709,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 12. Yıldırım Lariat (Lightning Lariat — High-Impact Storm-Gold Bolt Slash)
-  async kumo_lariat(stageEl, casterSide, sourceRect, targetRects, speed = 1) {
+  async kumo_lariat(stageEl, casterSide, sourceRect, targetRects, speed = 2) {
     sound.lightning();
     const start = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const end = getTargetsOrFallback(targetRects, casterSide, true)[0];
@@ -724,7 +724,7 @@ export const SPELL_VFX_HANDLERS = {
       { left: '0px', top: '0px' }
     );
     stageEl.appendChild(bolt);
-    triggerBoardShake(false);
+    triggerBoardShake(false, speed);
     spawnRing(stageEl, end.x, end.y, '#e8c152', 2.5, 400 * speed, 4);
     spawnParticles(stageEl, end.x, end.y, 16, {
       colors: ['#fff4c4', '#e8c152', '#8c6d23'],
@@ -746,7 +746,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 13. Yıldırım Pelerini (Lightning Cloak — Crackling Storm-Gold Aura + Windfury Twin Rings)
-  async kumo_lightning_cloak(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async kumo_lightning_cloak(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.lightning();
     const target = getTargetsOrFallback(targetRects, casterSide, false)[0];
     const size = 144;
@@ -775,7 +775,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 14. Kara Panter Yıldırımı (Black Panther — Prowling Ink-Gold Panther Bounding Across Enemy Lane)
-  async kumo_black_panther(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async kumo_black_panther(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.lightning();
     const lane = getLaneCenter(casterSide, true);
     const targets = getTargetsOrFallback(targetRects, casterSide, true);
@@ -794,7 +794,7 @@ export const SPELL_VFX_HANDLERS = {
 
     setTimeout(() => {
       sound.slash();
-      triggerBoardShake(true);
+      triggerBoardShake(true, speed);
       targets.forEach((pt) => {
         spawnRing(stageEl, pt.x, pt.y, '#f0c858', 2.2, 420 * speed, 3);
         spawnParticles(stageEl, pt.x, pt.y, 12, {
@@ -818,9 +818,9 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 15. Toprak Duvarı (Earth Wall — Rising Terracotta Masonry Slabs)
-  async iwa_earth_wall(stageEl, casterSide, _sourceRect, _targetRects, speed = 1) {
+  async iwa_earth_wall(stageEl, casterSide, _sourceRect, _targetRects, speed = 2) {
     sound.earth();
-    triggerBoardShake(false);
+    triggerBoardShake(false, speed);
     const lane = getLaneCenter(casterSide, false);
     const slabs = [-90, 90].map((dx, i) =>
       sleep(i * 90 * speed).then(() => {
@@ -855,7 +855,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 16. Ağır Kaya Mührü (Weighted Boulder — Gravity Drop + Cracked Earth Seal)
-  async iwa_weighted_boulder(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async iwa_weighted_boulder(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     const target = getTargetsOrFallback(targetRects, casterSide, true)[0];
     const size = 122;
     const rock = makeSvg(
@@ -882,7 +882,7 @@ export const SPELL_VFX_HANDLERS = {
     );
     rock.remove();
     sound.earth();
-    triggerBoardShake(true);
+    triggerBoardShake(true, speed);
     spawnRing(stageEl, target.x, target.y, '#a8472c', 2.6, 440 * speed, 5);
     spawnParticles(stageEl, target.x, target.y, 18, {
       colors: ['#8f3e29', '#5e4334', '#d4c3a3'],
@@ -893,7 +893,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 17. Jinton: Parçacık Stili (Particle Style — DESTRUCTIVE! White-Gold 3D Cube -> Vaporize Beam -> AoE Shockwave)
-  async iwa_particle_style(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async iwa_particle_style(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.seal();
     const targets = getTargetsOrFallback(targetRects, casterSide, true);
     const primary = targets[0];
@@ -927,7 +927,7 @@ export const SPELL_VFX_HANDLERS = {
 
     // Phase 2: Atomic vaporization beam & shatter
     sound.shatter();
-    triggerBoardShake(true);
+    triggerBoardShake(true, speed);
     const beam = makeEl('div', 'vfx-jinton-beam', {
       position: 'fixed',
       left: `${Math.round(primary.x - 42)}px`,
@@ -971,7 +971,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 18. Akatsuki Mühür Ritüeli (Crimson Chains & Ritual Seal)
-  async akatsuki_muhur_ritueli(stageEl, casterSide, sourceRect, _targetRects, speed = 1) {
+  async akatsuki_muhur_ritueli(stageEl, casterSide, sourceRect, _targetRects, speed = 2) {
     sound.akatsuki();
     const pos = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const size = 160;
@@ -1003,7 +1003,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 19. Shinra Tensei (DESTRUCTIVE! Rinnegan Ripples + 3 Massive Gravity Shockwaves)
-  async akatsuki_shinra_tensei(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async akatsuki_shinra_tensei(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.akatsuki();
     const lane = getLaneCenter(casterSide, true);
     const targets = getTargetsOrFallback(targetRects, casterSide, true);
@@ -1032,7 +1032,7 @@ export const SPELL_VFX_HANDLERS = {
     );
 
     sound.earth();
-    triggerBoardShake(true);
+    triggerBoardShake(true, speed);
     [0, 110, 220].forEach((delay, idx) => {
       sleep(delay * speed).then(() => {
         spawnRing(
@@ -1067,7 +1067,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 20. Kawarimi (Substitution — Smoke Burst + Tumbling Cedar Log)
-  async neutral_kawarimi(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async neutral_kawarimi(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.playWoodThud();
     sound.wind();
     const target = getTargetsOrFallback(targetRects, casterSide, false)[0];
@@ -1097,7 +1097,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 21. Kai: Genjutsu Bozma (Dispel — Golden Kanji Seal + Shattering Illusion Shards)
-  async neutral_kai_dispel(stageEl, casterSide, _sourceRect, targetRects, speed = 1) {
+  async neutral_kai_dispel(stageEl, casterSide, _sourceRect, targetRects, speed = 2) {
     sound.shatter();
     const target = getTargetsOrFallback(targetRects, casterSide, true)[0];
     const seal = makeSvg(
@@ -1130,7 +1130,7 @@ export const SPELL_VFX_HANDLERS = {
   },
 
   // 22. Çakra Parşömeni (Draw 2 Scroll Unfurl + Twin Card Glints)
-  async neutral_chakra_scroll(stageEl, casterSide, sourceRect, _targetRects, speed = 1) {
+  async neutral_chakra_scroll(stageEl, casterSide, sourceRect, _targetRects, speed = 2) {
     sound.seal();
     const pos = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
     const scroll = makeSvg(
@@ -1166,7 +1166,7 @@ export const SPELL_VFX_HANDLERS = {
 // PUBLIC VFX ENTRY POINTS
 // =========================================================================
 
-export async function playSpellVfx(stageEl, cardId, casterSide, sourceRect, targetRects, speed = 1) {
+export async function playSpellVfx(stageEl, cardId, casterSide, sourceRect, targetRects, speed = 2) {
   if (!stageEl) return;
   const handler = SPELL_VFX_HANDLERS[cardId];
   if (typeof handler === 'function') {
@@ -1181,7 +1181,7 @@ export async function playSpellVfx(stageEl, cardId, casterSide, sourceRect, targ
   await sleep(360 * speed);
 }
 
-export async function playHeroPowerVfx(stageEl, villageId, casterSide, sourceRect, targetRect, speed = 1) {
+export async function playHeroPowerVfx(stageEl, villageId, casterSide, sourceRect, targetRect, speed = 2) {
   if (!stageEl) return;
   const heroPos = sourceRect ? centerOf(sourceRect) : getHeroCenter(casterSide);
 
@@ -1246,7 +1246,7 @@ export async function playAttackLungeVfx(stageEl, attackerEl, targetEl, opts = {
   const {
     onImpact = null,
     heavy = false,
-    speed = 1,
+    speed = 2,
     attackerRect = null,
     targetRect = null,
   } = opts;
@@ -1269,7 +1269,6 @@ export async function playAttackLungeVfx(stageEl, attackerEl, targetEl, opts = {
   if (attackerEl) {
     attackerEl.style.setProperty('--lunge-x', `${Math.round(dx)}px`);
     attackerEl.style.setProperty('--lunge-y', `${Math.round(dy)}px`);
-    attackerEl.style.animationDuration = `${totalDur}ms`;
     attackerEl.classList.remove('is-lunging');
     void attackerEl.offsetWidth;
     attackerEl.classList.add('is-lunging');
@@ -1279,7 +1278,7 @@ export async function playAttackLungeVfx(stageEl, attackerEl, targetEl, opts = {
   await sleep(Math.round(totalDur * 0.48));
 
   sound.slash();
-  triggerBoardShake(heavy);
+  triggerBoardShake(heavy, speed);
 
   if (stageEl) {
     const slash = makeSvg(
@@ -1305,7 +1304,7 @@ export async function playAttackLungeVfx(stageEl, attackerEl, targetEl, opts = {
       top: `${Math.round(tCenter.y)}px`,
     });
     stageEl.appendChild(burst);
-    setTimeout(() => burst.remove(), 450);
+    setTimeout(() => burst.remove(), Math.round(450 * speed));
 
     spawnRing(stageEl, tCenter.x, tCenter.y, heavy ? '#cf3d2d' : '#e4b54c', heavy ? 2.6 : 2.0, 340 * speed, heavy ? 4 : 3);
     spawnParticles(stageEl, tCenter.x, tCenter.y, heavy ? 16 : 10, {
@@ -1323,16 +1322,15 @@ export async function playAttackLungeVfx(stageEl, attackerEl, targetEl, opts = {
   await sleep(Math.round(totalDur * 0.54));
   if (attackerEl) {
     attackerEl.classList.remove('is-lunging');
-    attackerEl.style.animationDuration = '';
   }
 }
 
-export function playSummonSlamVfx(stageEl, targetEl, villageId = 'neutral') {
+export function playSummonSlamVfx(stageEl, targetEl, villageId = 'neutral', speed = 2) {
   if (!targetEl) return;
   targetEl.classList.remove('is-summon-slam');
   void targetEl.offsetWidth;
   targetEl.classList.add('is-summon-slam');
-  setTimeout(() => targetEl.classList.remove('is-summon-slam'), 460);
+  setTimeout(() => targetEl.classList.remove('is-summon-slam'), Math.round(460 * speed));
 
   if (!stageEl) return;
   const rect = targetEl.getBoundingClientRect();
@@ -1347,16 +1345,16 @@ export function playSummonSlamVfx(stageEl, targetEl, villageId = 'neutral') {
     neutral: '#b8924a',
   };
   const col = colorMap[villageId] || '#b8924a';
-  spawnRing(stageEl, c.x, c.y, col, 1.85, 380, 3);
+  spawnRing(stageEl, c.x, c.y, col, 1.85, Math.round(380 * speed), 3);
   spawnParticles(stageEl, c.x, c.y + 18, 8, {
     colors: [col, '#e5d7bd', '#dcc082'],
     minDist: 18,
     maxDist: 56,
-    duration: 380,
+    duration: Math.round(380 * speed),
   });
 }
 
-export function playDeathShatterVfx(stageEl, rect, isAkatsuki = false) {
+export function playDeathShatterVfx(stageEl, rect, isAkatsuki = false, speed = 2) {
   if (!stageEl || !rect) return;
   const c = centerOf(rect);
   sound.shatter();
@@ -1375,9 +1373,9 @@ export function playDeathShatterVfx(stageEl, rect, isAkatsuki = false) {
     wrap.appendChild(shard);
   }
   stageEl.appendChild(wrap);
-  setTimeout(() => wrap.remove(), 680);
+  setTimeout(() => wrap.remove(), Math.round(680 * speed));
 
-  spawnRing(stageEl, c.x, c.y, isAkatsuki ? '#c94032' : '#8a6830', 2.4, 460, 3);
+  spawnRing(stageEl, c.x, c.y, isAkatsuki ? '#c94032' : '#8a6830', 2.4, Math.round(460 * speed), 3);
   spawnParticles(stageEl, c.x, c.y, 12, {
     colors: isAkatsuki
       ? ['#c94032', '#1c0b0b', '#f0b6b0', '#dcc082']
@@ -1386,6 +1384,6 @@ export function playDeathShatterVfx(stageEl, rect, isAkatsuki = false) {
     minDist: 22,
     maxDist: 86,
     gravity: 22,
-    duration: 540,
+    duration: Math.round(540 * speed),
   });
 }
